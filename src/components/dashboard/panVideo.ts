@@ -44,3 +44,23 @@ export async function makePanVideo(blob: Blob, seconds = 8): Promise<File | null
     return out.size > 1000 ? new File([out], "preview-tour.webm", { type: "video/webm" }) : null;
   } catch { return null; } finally { URL.revokeObjectURL(url); }
 }
+
+/** Fallback app icon: rounded gradient square with the initials, rendered in the browser. */
+export async function makeLetterIcon(name: string): Promise<File | null> {
+  try {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    const cs = getComputedStyle(document.documentElement);
+    const a = cs.getPropertyValue("--v1").trim() || "#7cb8ff", b = cs.getPropertyValue("--v2").trim() || "#2dd4cf";
+    const g = ctx.createLinearGradient(0, 0, 256, 256);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+    const ini = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "G";
+    ctx.fillStyle = "#06101c"; ctx.font = "700 112px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(ini, 128, 136);
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+    return blob ? new File([blob], "icon.png", { type: "image/png" }) : null;
+  } catch { return null; }
+}

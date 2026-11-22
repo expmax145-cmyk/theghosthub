@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         name, short_description: `${name} — an Android app${apk.versionName ? ` (v${apk.versionName})` : ""}.`,
         description: [`${name} is an Android application${apk.packageName ? ` (${apk.packageName})` : ""}.`, apk.minSdk ? `Requires Android API ${apk.minSdk}+${apk.targetSdk ? `, built for API ${apk.targetSdk}` : ""}.` : ""].filter(Boolean).join(" "),
         category: guessCategory(`${name} android apk`, [], true, known), technologies: ["Android", ...(apk.packageName.includes("unity") ? ["Unity"] : [])], tags: ["android", "apk"],
-        features: feats, live_demo_url: "", status: "released", links: [], imageCandidates: [],
+        features: feats, live_demo_url: "", status: "released", links: [], imageCandidates: [], iconCandidates: [], pageLinks: [],
       };
       const images: Img[] = apk.icon ? [{ name: "app-icon.png", role: "thumbnail", mime: "image/png", data: b64(apk.icon) }] : [];
       notes.push("APK details were read from the file itself. Add screenshots or a preview video manually (an APK contains no screenshots). The APK can also be attached from your computer in “Files & downloads”.");
@@ -81,22 +81,22 @@ export async function POST(req: NextRequest) {
 
     const images: Img[] = [];
     const slug = (draft.name || "site").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "site";
-    // Screenshots (slow) and the site's own images (fast) run side by side.
+    // Slow part (a real browser: home screen, scrolled sections, other pages, mobile) runs next to the fast part (icon + page images).
     const budget = Math.max(8000, DEADLINE_MS - (Date.now() - t0) - 6000);
-    const [shots, got] = await Promise.all([
-      isPlay ? Promise.resolve(null) : captureScreens(first.url, budget).catch((e) => { notes.push(`Live screenshots were unavailable (${e instanceof Error ? e.message.slice(0, 80) : "browser error"}), so the site's own images were used instead.`); return null; }),
-      grabImages(draft.imageCandidates, isPlay ? 7 : 4),
+    const [shots, iconImgs, pageImgs] = await Promise.all([
+      isPlay ? Promise.resolve(null) : captureScreens(first.url, budget, draft.pageLinks).catch((e) => { notes.push(`Live screenshots were unavailable (${e instanceof Error ? e.message.slice(0, 80) : "browser error"}), so the site's own images were used instead.`); return null; }),
+      grabImages(isPlay ? draft.imageCandidates.slice(0, 1) : draft.iconCandidates, 1),
+      grabImages(isPlay ? draft.imageCandidates.slice(1) : draft.imageCandidates.filter((u) => !draft.iconCandidates.includes(u)), isPlay ? 8 : 4),
     ]);
+    // Icon (square) -> thumbnail. Screens -> screenshots, home screen first (it is the landscape card cover).
+    const ext = (m: string) => m.split("/")[1].replace("jpeg", "jpg");
+    if (iconImgs[0]) images.push({ name: `${slug}-icon.${ext(iconImgs[0].mime)}`, role: "thumbnail", mime: iconImgs[0].mime, data: b64(iconImgs[0].bytes) });
     if (shots) {
       for (const s of shots.images) images.push({ name: `${slug}-${s.label}.jpg`, role: s.label === "fullpage" ? "pan" : "screenshot", mime: "image/jpeg", data: b64(s.bytes) });
       if (shots.title && !draft.name) draft.name = shots.title;
     }
-    got.forEach((g, i) => {
-      const ext = g.mime.split("/")[1].replace("jpeg", "jpg");
-      const role = i === 0 && !images.some((x) => x.role === "thumbnail") ? "thumbnail" : "screenshot";
-      images.push({ name: `${slug}-${role === "thumbnail" ? "cover" : "image" + i}.${ext}`, role, mime: g.mime, data: b64(g.bytes) });
-    });
-    if (!images.some((i) => i.role === "thumbnail") && images.length) { const s = images.find((i) => i.role === "screenshot")!; s.role = "thumbnail"; }
+    if (!shots || shots.images.length < 2) pageImgs.slice(0, isPlay ? 8 : 5).forEach((g, i) => images.push({ name: `${slug}-image${i}.${ext(g.mime)}`, role: "screenshot", mime: g.mime, data: b64(g.bytes) }));
+    if (!iconImgs[0]) notes.push("No app icon was found on the site, so a letter icon will be generated. You can replace it.");
     // Vercel caps a response at 4.5 MB: drop the heaviest extras until the payload fits.
     const size = () => images.reduce((n, i) => n + i.data.length, 0);
     while (size() > 3_400_000 && images.length > 1) {

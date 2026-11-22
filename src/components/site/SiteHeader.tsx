@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { NAV } from "@/lib/site";
 import Logo from "./Logo";
-import ThemeToggle from "./ThemeToggle";
 import PaletteButton from "./PaletteButton";
 import SoundToggle from "./SoundToggle";
 import Preferences from "./Preferences";
@@ -19,7 +18,6 @@ export default function SiteHeader({ wide = false }: { wide?: boolean }) {
           <PaletteButton />
           <SoundToggle />
           <Preferences />
-          <ThemeToggle />
         </nav>
       </div>
     </header>

@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { goTo, surpriseHref, usePaletteProjects } from "@/lib/palette";
-import { applyTheme, currentTheme } from "@/lib/theme";
 import { categoryColor } from "@/lib/kind";
 import { musicOn, setMusic, sfx } from "@/lib/sound";
 
@@ -46,7 +45,6 @@ export default function CommandPalette() {
       { id: "surprise", label: "Surprise me", hint: "Open a random creation", group: "Actions", run: () => { const h = surpriseHref(); setOpen(false); if (h) goTo(h); } },
       { id: "party", label: "Wisp party", hint: "Try ↑ ↑ ↓ ↓ ← → ← → B A", group: "Actions", run: () => { setOpen(false); setTimeout(() => window.dispatchEvent(new Event("ghosthub:party")), 150); } },
       { id: "music", label: "Toggle background music", hint: "Sound effects stay on", group: "Actions", run: () => { setOpen(false); setMusic(!musicOn()); } },
-      { id: "theme", label: "Toggle light / dark theme", hint: "Appearance", group: "Actions", run: () => { applyTheme(currentTheme() === "dark" ? "light" : "dark"); setOpen(false); } },
       { id: "intro", label: "Replay intro animation", hint: "Wisp says hi", group: "Actions", run: () => { setOpen(false); try { sessionStorage.removeItem("ghosthub-intro-v2"); } catch { /* blocked */ } if (location.pathname === "/") window.dispatchEvent(new Event("ghosthub:intro")); else location.assign("/"); } },
     ];
     const proj: Item[] = projects.map((p) => ({ id: "p-" + p.href, label: p.name, hint: p.hint, group: "Creations", tint: categoryColor(p.category), run: () => go(p.href) }));

@@ -4,7 +4,9 @@ export interface Draft {
   name: string; short_description: string; description: string; category: string;
   technologies: string[]; tags: string[]; features: string[]; live_demo_url: string;
   status: "idea" | "prototype" | "in_progress" | "released" | "maintained"; links: { label: string; url: string }[];
-  imageCandidates: string[]; // absolute URLs, best first
+  imageCandidates: string[]; // page images (og:image first), best first
+  iconCandidates: string[]; // app/site icons, best first
+  pageLinks: string[]; // same-site pages worth a screenshot
 }
 
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", hellip: "…", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”" };
@@ -102,11 +104,18 @@ export function analyzeHtml(html: string, finalUrl: string, knownCategories: str
 
   const cands: string[] = [];
   const push = (u: string | null) => { if (u && !cands.includes(u)) cands.push(u); };
-  push(abs(meta["og:image"] || meta["og:image:url"] || meta["twitter:image"], finalUrl));
+  const icons: { u: string; score: number }[] = [];
   for (const m of head.matchAll(/<link\b[^>]*>/gi)) {
     const a = attrs(m[0]);
-    if (/apple-touch-icon|icon/.test(a.rel ?? "") && a.href) push(abs(a.href, finalUrl));
+    const rel = (a.rel ?? "").toLowerCase();
+    const u = a.href ? abs(a.href, finalUrl) : null;
+    if (!u || !/icon/.test(rel) || /\.(svg|ico)(\?|$)/i.test(u)) continue;
+    const px = parseInt((a.sizes ?? "").split("x")[0], 10) || 0;
+    icons.push({ u, score: (rel.includes("apple-touch") ? 1000 : 0) + px });
   }
+  const iconCandidates = icons.sort((x, y) => y.score - x.score).map((i) => i.u);
+  push(abs(meta["og:image"] || meta["og:image:url"] || meta["twitter:image"], finalUrl));
+  for (const u of iconCandidates) push(u);
   for (const m of body.matchAll(/<img\b[^>]*>/gi)) {
     const a = attrs(m[0]);
     const src = a.src || a["data-src"];
@@ -115,7 +124,6 @@ export function analyzeHtml(html: string, finalUrl: string, knownCategories: str
     push(abs(src, finalUrl));
     if (cands.length > 14) break;
   }
-  push(new URL("/favicon.ico", finalUrl).toString());
 
   const links: { label: string; url: string }[] = [];
   for (const m of body.matchAll(/<a\b[^>]*>/gi)) {
@@ -126,8 +134,20 @@ export function analyzeHtml(html: string, finalUrl: string, knownCategories: str
     if (/(youtube\.com\/watch|youtu\.be\/)/i.test(href) && !links.some((l) => l.label === "Video")) links.push({ label: "Video", url: href });
   }
 
+  // Same-site pages linked from the navigation (about/features/pricing/...): each gets its own screenshot.
+  const pageLinks: string[] = [];
+  const origin = new URL(finalUrl).origin;
+  const navHtml = /<(nav|header)\b[\s\S]*?<\/\1>/gi;
+  for (const blk of html.matchAll(navHtml)) for (const m of blk[0].matchAll(/<a\b[^>]*>/gi)) {
+    const h = abs(attrs(m[0]).href, finalUrl);
+    if (!h) continue;
+    const u = new URL(h); u.hash = "";
+    if (u.origin !== origin || u.pathname === "/" || u.pathname === new URL(finalUrl).pathname || /\.(pdf|zip|apk|png|jpe?g)$/i.test(u.pathname) || /login|sign|cart|account|privacy|terms|cookie/i.test(u.pathname)) continue;
+    if (!pageLinks.includes(u.toString())) pageLinks.push(u.toString());
+    if (pageLinks.length >= 2) break;
+  }
   return {
     name, short_description: short, description: full, category, technologies: techs.slice(0, 12), tags: [...new Set([...kw, ...techs.slice(0, 3)])].slice(0, 10),
-    features, live_demo_url: finalUrl, status: "released", links, imageCandidates: cands,
+    features, live_demo_url: finalUrl, status: "released", links, imageCandidates: cands, iconCandidates, pageLinks,
   };
 }

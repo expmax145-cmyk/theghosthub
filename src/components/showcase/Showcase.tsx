@@ -21,7 +21,7 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]
 /** Hover preview: a short muted video if one is uploaded, otherwise a slideshow of the screenshots. */
 function Preview({ p }: { p: ShowcaseProject }) {
   const video = p.videos.find((v) => v.url)?.url ?? null;
-  const frames = useMemo(() => [...new Set([p.thumb, ...p.screenshots.map((s) => s.url)].filter(Boolean) as string[])], [p]);
+  const frames = useMemo(() => [...new Set((p.screenshots.length ? p.screenshots.map((s) => s.url) : [p.thumb]).filter(Boolean) as string[])], [p]);
   const [i, setI] = useState(0);
   useEffect(() => {
     if (video || frames.length < 2) return;
@@ -40,7 +40,7 @@ function Preview({ p }: { p: ShowcaseProject }) {
   );
 }
 
-function Tile({ p, big, index }: { p: ShowcaseProject; big?: boolean; index: number }) {
+function Tile({ p, index }: { p: ShowcaseProject; index: number }) {
   const [active, setActive] = useState(false);
   const kind = kindOf(p);
   const href = tileHref(p);
@@ -61,12 +61,11 @@ function Tile({ p, big, index }: { p: ShowcaseProject; big?: boolean; index: num
   };
   const flat = (e: React.PointerEvent<HTMLElement>) => { e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg"); };
 
+  const shot = p.screenshots.find((x) => x.url)?.url ?? null;
+  const cover = shot ?? p.thumb;
   return (
     <article
-      className={cx(
-        "rise tile group relative aspect-square overflow-hidden rounded-2xl border border-line bg-surface",
-        big && "sm:col-span-2 sm:row-span-2",
-      )}
+      className="rise tile group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface"
       style={{ animationDelay: `${Math.min(index, 12) * 40}ms`, ["--tint" as string]: tint }}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") on(); }}
       onPointerMove={spot}
@@ -74,28 +73,40 @@ function Tile({ p, big, index }: { p: ShowcaseProject; big?: boolean; index: num
       onFocus={on}
       onBlur={off}
     >
-      <div className="tile-art absolute inset-0">
+      {/* Landscape cover: the home screen of the site or app (like a store listing). */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-raised">
+        <div className="tile-art absolute inset-0">
+          {cover ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cover} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center" style={{ background: `radial-gradient(120% 120% at 20% 8%, color-mix(in srgb, ${tint} 55%, #06101c), #06101c 75%)` }}>
+              <span className="font-display text-5xl text-white/85 sm:text-6xl">{initials(p.name)}</span>
+            </div>
+          )}
+          {active && <Preview p={p} />}
+        </div>
+        <span className="pointer-events-none absolute left-2.5 top-2.5 flex items-center gap-1.5">
+          <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-md">{KIND_LABEL[kind]}</span>
+          {isNew && <span className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-black" style={{ background: tint }}>New</span>}
+        </span>
+      </div>
+      {/* Icon, name and category below the cover. */}
+      <div className="flex items-center gap-3 p-3.5">
         {p.thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.thumb} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          <img src={p.thumb} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-[14px] border border-line bg-raised object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center" style={{ background: `radial-gradient(120% 120% at 20% 8%, color-mix(in srgb, ${tint} 55%, #06101c), #06101c 75%)` }}>
-            <span className="font-display text-5xl text-white/85 sm:text-6xl">{initials(p.name)}</span>
-          </div>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] font-display text-lg text-white" style={{ background: `linear-gradient(135deg, ${tint}, color-mix(in srgb, ${tint} 40%, #06101c))` }} aria-hidden="true">{initials(p.name)}</span>
         )}
-        {active && <Preview p={p} />}
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate font-display text-base leading-tight text-text sm:text-[17px]">{p.name}</h3>
+          <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: tint }} aria-hidden="true" />{p.category}
+          </p>
+        </div>
+        <span className="pointer-events-none shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold text-black shadow-md" style={{ background: tint }}>{KIND_ACTION[kind]}</span>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-3.5 pt-14 sm:p-4 sm:pt-16">
-        <h3 className={cx("font-display leading-tight text-white", big ? "text-2xl sm:text-4xl" : "text-[15px] sm:text-lg")}>{p.name}</h3>
-        <p className="mt-1 flex items-center gap-1.5 truncate text-[11px] text-white/70">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: tint }} aria-hidden="true" />{p.category}
-        </p>
-      </div>
-      <span className="pointer-events-none absolute left-2.5 top-2.5 flex items-center gap-1.5">
-        <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-md">{KIND_LABEL[kind]}</span>
-        {isNew && <span className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-black" style={{ background: tint }}>New</span>}
-      </span>
-      <span className="pointer-events-none absolute bottom-3.5 right-3.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-black opacity-100 shadow-lg transition duration-200 sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100">{KIND_ACTION[kind]}</span>
       {href.startsWith("/go/") ? (
         // Plain anchor: this is a server redirect to another site, not an app route, so it must not be prefetched or client-routed.
         <a href={href} className="absolute inset-0 z-10" aria-label={`${KIND_ACTION[kind].replace(/ .$/, "")} ${p.name}`}><span className="sr-only">{p.name}</span></a>
@@ -146,7 +157,6 @@ export default function Showcase({ data }: { data: ShowcaseData }) {
   const filtersActive = Boolean(q || tech || cat !== "All" || sort !== "recent");
   const reset = () => { setQ(""); setCat("All"); setTech(""); setSort("recent"); };
   // Featured projects get the big tiles, but only in the default view and only the first two.
-  const bigIds = useMemo(() => new Set(filtersActive ? [] : filtered.filter((p) => p.is_featured).slice(0, 2).map((p) => p.id)), [filtered, filtersActive]);
   const name = profile?.display_name ?? "Ghost Hub";
 
   const kindCounts = useMemo(() => {
@@ -274,8 +284,8 @@ export default function Showcase({ data }: { data: ShowcaseData }) {
               ) : (
                 <>
                   <p className="sr-only" aria-live="polite">{filtered.length} {filtered.length === 1 ? "result" : "results"}</p>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6 [grid-auto-flow:dense]">
-                    {filtered.map((p, i) => <Tile key={p.id} p={p} index={i} big={bigIds.has(p.id)} />)}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 2xl:grid-cols-4">
+                    {filtered.map((p, i) => <Tile key={p.id} p={p} index={i} />)}
                   </div>
                 </>
               )}

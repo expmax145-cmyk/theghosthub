@@ -6,7 +6,7 @@ import { DEFAULT_CATEGORIES, STATUS_LABEL, type ExtraLink, type HubFile, type Ow
 import { formatBytes, safeUrl, slugify, splitList, cx } from "@/lib/utils";
 import { validateFile } from "@/lib/files";
 import { deleteFiles, uploadFile } from "./ops";
-import { makePanVideo } from "./panVideo";
+import { makePanVideo, makeLetterIcon } from "./panVideo";
 
 interface Props {
   ownerId: string;
@@ -109,6 +109,10 @@ export default function ProjectEditor({ ownerId, project, files, releases, thumb
         if (!v.ok) { errs.push(v.error!); continue; }
         if (role === "screenshot" && !firstShot) firstShot = f;
         add.push({ file: f, role, isPublic: true });
+      }
+      if (!add.some((x) => x.role === "thumbnail")) {
+        const ic = await makeLetterIcon(d.name || name);
+        if (ic) add.unshift({ file: ic, role: "thumbnail", isPublic: true });
       }
       setStaged((s) => [...s.filter((x) => x.role === "attachment" || x.role === "video"), ...add]);
       const notes: string[] = [...(j.notes ?? [])];
@@ -253,7 +257,7 @@ export default function ProjectEditor({ ownerId, project, files, releases, thumb
         {isNew && (
           <section className="space-y-3 rounded-xl border border-accent/30 bg-accent/5 p-4" aria-label="Import from a link">
             <h3 className="font-display text-base">✨ Import from a link</h3>
-            <p className="text-xs text-muted">Paste a website, Google Play, or direct APK link. Name, descriptions, category, technologies, screenshots, thumbnail and a preview video are filled in for you to review.</p>
+            <p className="text-xs text-muted">Paste a website, Google Play, or direct APK link. Name, descriptions, category, technologies, the app icon, home screen and more screens (desktop and mobile) and a preview video are filled in for you to review.</p>
             <div className="flex gap-2">
               <input className="field" inputMode="url" placeholder="https://…" value={impUrl} aria-label="Website or APK link" onChange={(e) => setImpUrl(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runImport(); } }} disabled={!!impBusy || busy} />
@@ -289,10 +293,10 @@ export default function ProjectEditor({ ownerId, project, files, releases, thumb
           <div className="flex items-center gap-4">
             <div className="flex h-20 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface text-xs text-faint">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {thumbSrc ? <img src={thumbSrc} alt="Thumbnail preview" className="h-full w-full object-cover" /> : "No thumbnail"}
+              {thumbSrc ? <img src={thumbSrc} alt="Icon preview" className="h-full w-full object-cover" /> : "No icon"}
             </div>
             <label className="btn btn-ghost cursor-pointer">
-              {thumbSrc ? "Replace thumbnail" : "Choose thumbnail"}
+              {thumbSrc ? "Replace icon (square)" : "Choose icon (square)"}
               <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={(e) => { stage(e.target.files, "thumbnail"); e.target.value = ""; }} />
             </label>
           </div>

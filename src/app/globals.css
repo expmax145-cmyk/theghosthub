@@ -25,44 +25,10 @@
 }
 
 :root { color-scheme: dark; --glow-a: 59 142 246; --glow-b: 20 200 190; --glow-c: 52 211 120; }
-:root[data-theme="light"] {
-  color-scheme: light;
-  --color-ink: #d6e9fb;
-  --color-surface: rgb(255 255 255 / 0.88);
-  --color-raised: #e4f1fd;
-  --color-line: #b4d0ea;
-  --color-text: #07172a;
-  --color-muted: #2f4963;
-  --color-faint: #476079;
-  --color-accent: #0a5fd8;
-  --color-accent-ink: #ffffff;
-  --color-danger: #c62839;
-  --glow-a: 24 120 240; --glow-b: 0 170 175; --glow-c: 30 170 100;
-}
 /* Light mode = the same ocean night, seen at noon: luminous sky gradient, glass cards, coloured glow. */
-:root[data-theme="light"] body {
-  background:
-    radial-gradient(900px 520px at 10% -8%, rgb(var(--glow-a) / 0.34), transparent 70%),
-    radial-gradient(800px 480px at 95% -4%, rgb(var(--glow-b) / 0.26), transparent 70%),
-    radial-gradient(900px 600px at 50% 105%, rgb(var(--glow-c) / 0.18), transparent 70%),
-    linear-gradient(180deg, #c5e1fb 0%, #dcf0fb 40%, #e9f8f4 100%);
-  background-repeat: no-repeat;
-  background-color: #dcecfb;
-}
-:root[data-theme="light"] .aurora::before { background: radial-gradient(closest-side, rgb(var(--glow-a) / 0.5), transparent); }
-:root[data-theme="light"] .aurora::after { background: radial-gradient(closest-side, rgb(var(--glow-b) / 0.4), transparent); }
-:root[data-theme="light"] .tile, :root[data-theme="light"] .door, :root[data-theme="light"] article.card, :root[data-theme="light"] dialog, :root[data-theme="light"] [role="dialog"] {
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 16px 36px -20px rgb(var(--glow-a) / 0.55);
-}
-:root[data-theme="light"] dialog, :root[data-theme="light"] [role="dialog"]:not([data-intro]), :root[data-theme="light"] [role="listbox"] { background-color: #f4faff; }
-:root[data-theme="light"] .site-header { box-shadow: 0 10px 30px -22px rgb(var(--glow-a) / 0.7); }
-:root[data-theme="light"] .btn-ghost, :root[data-theme="light"] .chip, :root[data-theme="light"] .field { backdrop-filter: blur(8px); }
-:root[data-theme="light"] .field, :root[data-theme="light"] .chip { background-color: rgb(255 255 255 / 0.7); }
-:root[data-theme="light"] .btn-primary { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 12px 28px -10px rgb(var(--glow-a) / 0.85); }
 
 /* Vibe-aware palette: every secondary colour in the site derives from these three, so a vibe recolours everything. */
 :root { --v1: var(--g1, #7cb8ff); --v2: var(--g2, #2dd4cf); --v3: var(--g3, #5eea9a); --color-teal: var(--v2); --color-leaf: var(--v3); --color-sage: var(--v3); --color-steel: color-mix(in srgb, var(--color-accent) 55%, #9fb6cc); --color-blood: color-mix(in srgb, var(--color-accent) 40%, #0a1630); }
-:root[data-theme="light"] { --v1: var(--g1l, #0b63d1); --v2: var(--g2l, #0a8a8f); --v3: var(--g3l, #138a52); }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
@@ -145,7 +111,6 @@ dialog { max-width: 100vw; max-height: 100dvh; }
 
 /* Gradient headline words. */
 .grad-text { background: linear-gradient(100deg, var(--g1, #7cb8ff) 0%, var(--g2, #2dd4cf) 55%, var(--g3, #5eea9a) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root[data-theme="light"] .grad-text { background-image: linear-gradient(100deg, var(--g1l, #0b63d1) 0%, var(--g2l, #0a8a8f) 55%, var(--g3l, #138a52) 100%); }
 
 /* Hero aurora: two drifting colour fields, transform-only so it stays cheap on phones. */
 .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to bottom, #000 55%, transparent); }
@@ -177,7 +142,6 @@ dialog { max-width: 100vw; max-height: 100dvh; }
 .kbd { border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; font-size: 11px; line-height: 20px; color: var(--color-faint); background: var(--color-raised); }
 
 .backdrop-art { opacity: 0.3; }
-:root[data-theme="light"] .backdrop-art { opacity: 0.14; }
 
 /* ---------- v2: interactive layer ---------- */
 :root { --header-offset: 3.5rem; }
@@ -246,11 +210,8 @@ html:not(.js) [data-intro], html[data-intro-seen] [data-intro] { display: none !
 
 /* ---------- Vibes: whole-site colour moods (set on <html data-vibe>) ---------- */
 :root[data-vibe="sunset"] { --color-accent: #ff9b5e; --glow-a: 255 138 77; --glow-b: 255 90 150; --glow-c: 255 200 80; --g1: #ffb27a; --g2: #ff6fa8; --g3: #ffd166; --btn-a: #f97316; --btn-b: #db2777; }
-:root[data-vibe="sunset"][data-theme="light"] { --color-accent: #c2410c; --glow-a: 194 65 12; --glow-b: 190 24 93; --glow-c: 180 120 10; --g1l: #c2410c; --g2l: #be185d; --g3l: #b45309; }
 :root[data-vibe="forest"] { --color-accent: #4ade80; --glow-a: 74 222 128; --glow-b: 20 200 150; --glow-c: 190 240 90; --g1: #86efac; --g2: #2dd4bf; --g3: #d9f99d; --btn-a: #16a34a; --btn-b: #0d9488; }
-:root[data-vibe="forest"][data-theme="light"] { --color-accent: #15803d; --glow-a: 21 128 61; --glow-b: 13 148 136; --glow-c: 101 163 13; --g1l: #15803d; --g2l: #0f766e; --g3l: #4d7c0f; }
 :root[data-vibe="candy"] { --color-accent: #f472b6; --glow-a: 244 114 182; --glow-b: 167 139 250; --glow-c: 90 200 255; --g1: #f9a8d4; --g2: #c4b5fd; --g3: #7dd3fc; --btn-a: #db2777; --btn-b: #7c3aed; }
-:root[data-vibe="candy"][data-theme="light"] { --color-accent: #be185d; --glow-a: 190 24 93; --glow-b: 109 40 217; --glow-c: 3 105 161; --g1l: #be185d; --g2l: #6d28d9; --g3l: #0369a1; }
 
 /* Ask Wisp + typewriter */
 .wisp-wobble { animation: wisp-wobble 0.35s ease-in-out infinite; }

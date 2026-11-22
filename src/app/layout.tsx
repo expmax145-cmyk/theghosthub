@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Apply the saved (or system) theme before first paint so there is no flash. */}
-        <script dangerouslySetInnerHTML={{ __html: 'try{var d=document.documentElement;d.classList.add("js");if(sessionStorage.getItem("ghosthub-intro-v2")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches)d.setAttribute("data-intro-seen","1");var t=localStorage.getItem("ghosthub-theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.theme=t;var v=localStorage.getItem(\"ghosthub-vibe\");if(v)d.dataset.vibe=v;var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",t==="dark"?"#06101c":"#f0f7fd")}catch(e){}' }} />
+        <script dangerouslySetInnerHTML={{ __html: 'try{var d=document.documentElement;d.classList.add("js");if(sessionStorage.getItem("ghosthub-intro-v2")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches)d.setAttribute("data-intro-seen","1");d.dataset.theme="dark";var v=localStorage.getItem(\"ghosthub-vibe\");if(v)d.dataset.vibe=v;var m=document.querySelector(\'meta[name="theme-color"]\');}catch(e){}' }} />
       </head>
       <body>
         <div className="progress" aria-hidden="true" />
