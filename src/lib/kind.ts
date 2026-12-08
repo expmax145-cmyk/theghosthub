@@ -18,8 +18,8 @@ export function kindOf(p: ShowcaseProject): Kind {
 
 /** Where a tile leads: apps open their store page, live sites redirect to the owner's own site. */
 export function tileHref(p: ShowcaseProject): string {
-  const k = kindOf(p);
-  return k === "game" || k === "website" ? `/go/${p.slug}` : `/p/${p.slug}`;
+  // Every card opens its store-style details page; visiting or installing is a button there.
+  return `/p/${p.slug}`;
 }
 
 export const KIND_LABEL: Record<Kind, string> = { app: "APK", game: "Game", website: "Website", project: "Project" };

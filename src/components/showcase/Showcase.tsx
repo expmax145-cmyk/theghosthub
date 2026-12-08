@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ShowcaseData, ShowcaseProject } from "@/lib/showcase";
-import { KIND_ACTION, KIND_LABEL, categoryColor, kindOf, tileHref } from "@/lib/kind";
+import { KIND_LABEL, categoryColor, kindOf, tileHref } from "@/lib/kind";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import { cx } from "@/lib/utils";
@@ -43,8 +43,6 @@ function Preview({ p }: { p: ShowcaseProject }) {
 function Tile({ p, index }: { p: ShowcaseProject; index: number }) {
   const [active, setActive] = useState(false);
   const kind = kindOf(p);
-  const href = tileHref(p);
-  const hasDetails = href !== `/p/${p.slug}`;
   const tint = categoryColor(p.category);
   const isNew = Date.now() - +new Date(p.created_on) < 14 * 86400000;
   const reduce = useRef(false);
@@ -74,7 +72,7 @@ function Tile({ p, index }: { p: ShowcaseProject; index: number }) {
       onBlur={off}
     >
       {/* Landscape cover: the home screen of the site or app (like a store listing). */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-raised">
+      <div className="relative aspect-[2/1] w-full overflow-hidden bg-raised">
         <div className="tile-art absolute inset-0">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -105,17 +103,10 @@ function Tile({ p, index }: { p: ShowcaseProject; index: number }) {
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: tint }} aria-hidden="true" />{p.category}
           </p>
         </div>
-        <span className="pointer-events-none shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold text-black shadow-md" style={{ background: tint }}>{KIND_ACTION[kind]}</span>
+        <span className="pointer-events-none shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold text-black shadow-md" style={{ background: tint }}>Details ›</span>
       </div>
-      {href.startsWith("/go/") ? (
-        // Plain anchor: this is a server redirect to another site, not an app route, so it must not be prefetched or client-routed.
-        <a href={href} className="absolute inset-0 z-10" aria-label={`${KIND_ACTION[kind].replace(/ .$/, "")} ${p.name}`}><span className="sr-only">{p.name}</span></a>
-      ) : (
-        <Link href={href} prefetch={false} className="absolute inset-0 z-10" aria-label={`${KIND_ACTION[kind].replace(/ .$/, "")} ${p.name}`}><span className="sr-only">{p.name}</span></Link>
-      )}
-      {hasDetails && (
-        <Link href={`/p/${p.slug}`} prefetch={false} className="absolute right-2.5 top-2.5 z-20 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-md hover:bg-black/75 focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">Details</Link>
-      )}
+      {/* The whole card opens the store-style details page; visiting or installing happens there. */}
+      <Link href={`/p/${p.slug}`} prefetch={false} className="absolute inset-0 z-10" aria-label={`Open ${p.name}`}><span className="sr-only">{p.name}</span></Link>
     </article>
   );
 }

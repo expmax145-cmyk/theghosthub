@@ -83,22 +83,13 @@ export default async function ProjectPage({ params }: Props) {
   const gallery = (
     shots.length > 0 && (
       <section className="space-y-3" aria-labelledby="gl">
-        <h2 id="gl" className={H}>{apk ? "Screenshots" : "Gallery"}</h2>
-        {apk ? (
-          <div className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:mx-0 sm:px-0" tabIndex={0} aria-label="Screenshots, scroll sideways">
+        <h2 id="gl" className={H}>Screenshots</h2>
+        <div className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:mx-0 sm:px-0" tabIndex={0} aria-label="Screenshots, scroll sideways">
             {shots.map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={s.id} src={s.url!} alt={`${p.name} screenshot ${i + 1}`} loading={i < 2 ? "eager" : "lazy"} decoding="async" className="h-72 w-auto shrink-0 snap-start rounded-2xl border border-line bg-surface object-contain sm:h-96" />
+              <img key={s.id} src={s.url!} alt={`${p.name} screenshot ${i + 1}`} loading={i < 2 ? "eager" : "lazy"} decoding="async" className="h-60 w-auto sm:h-72 shrink-0 snap-start rounded-2xl border border-line bg-surface object-contain sm:h-96" />
             ))}
           </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {shots.map((s, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={s.id} src={s.url!} alt={`${p.name} screenshot ${i + 1}`} loading="lazy" decoding="async" className="w-full rounded-xl border border-line bg-surface object-contain" />
-            ))}
-          </div>
-        )}
       </section>
     )
   );
@@ -122,8 +113,7 @@ export default async function ProjectPage({ params }: Props) {
           <Link href={`/?cat=${encodeURIComponent(p.category)}#work`} className="hover:text-text">{p.category}</Link>
         </nav><ShareButton title={p.name} /></div>
 
-        {apk ? (
-          <header className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <header className="flex flex-col gap-6 sm:flex-row sm:items-start">
             <div className="h-28 w-28 shrink-0 overflow-hidden rounded-[22px] border border-accent/50 bg-surface shadow-lg sm:h-36 sm:w-36">
               {p.thumb ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -139,47 +129,29 @@ export default async function ProjectPage({ params }: Props) {
                 <p className="mt-1 text-xs uppercase tracking-[0.14em] text-faint">{p.category} &middot; {STATUS_LABEL[p.status]}</p>
               </div>
               <dl className="grid max-w-md grid-cols-3 divide-x divide-line text-center">
-                <div className="px-2"><dd className="text-sm font-medium">{formatBytes(apk.file_size)}</dd><dt className="text-[11px] text-faint">Size</dt></div>
-                <div className="px-2"><dd className="text-sm font-medium">{latest ? `v${latest.version}` : "\u2014"}</dd><dt className="text-[11px] text-faint">Version</dt></div>
-                <div className="px-2"><dd className="text-sm font-medium">{formatDate(latest?.release_date ?? apk.created_at)}</dd><dt className="text-[11px] text-faint">Updated</dt></div>
+                {(apk
+                  ? [[formatBytes(apk.file_size), "Size"], [latest ? `v${latest.version}` : "\u2014", "Version"], [formatDate(latest?.release_date ?? apk.created_at), "Updated"]]
+                  : [[p.category, "Category"], [STATUS_LABEL[p.status], "Status"], [formatDate(p.updated_at), "Updated"]]
+                ).map(([v, k]) => <div key={k} className="min-w-0 px-2"><dd className="truncate text-sm font-medium">{v}</dd><dt className="text-[11px] text-faint">{k}</dt></div>)}
               </dl>
               <div className="flex flex-wrap gap-2">
-                <a className="btn btn-primary min-h-12 px-8 text-base" href={`/api/download/${apk.id}`} rel="nofollow">Install &middot; Download APK</a>
-                {demo && <a className="btn btn-ghost min-h-12" href={`/go/${p.slug}`}>{visitLabel}</a>}
+                {apk ? <a className="btn btn-primary min-h-12 px-8 text-base" href={`/api/download/${apk.id}`} rel="nofollow">Install &middot; Download APK</a> : demo ? <a className="btn btn-primary min-h-12 px-8 text-base" href={`/go/${p.slug}`}>{visitLabel}</a> : null}
+                {apk && demo && <a className="btn btn-ghost min-h-12" href={`/go/${p.slug}`}>{visitLabel}</a>}
                 {repo && <a className="btn btn-ghost min-h-12" href={repo} target="_blank" rel="noopener noreferrer">Source code &#8599;</a>}
                 {video && <a className="btn btn-ghost min-h-12" href={video} target="_blank" rel="noopener noreferrer">Watch demo &#8599;</a>}
                 {links.map((l) => <a key={l.label + l.url} className="btn btn-ghost min-h-12" href={l.url!} target="_blank" rel="noopener noreferrer">{l.label} &#8599;</a>)}
               </div>
-              <p className="text-xs text-faint">Android &middot; APK file &middot; free direct download from the developer</p>
+              {apk ? <p className="text-xs text-faint">Android &middot; APK file &middot; free direct download from the developer</p> : <p className="text-xs text-faint">Opens the live {kind === "game" ? "game" : "website"}</p>}
             </div>
           </header>
-        ) : (
-          <header className="space-y-4">
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs uppercase tracking-[0.14em] text-faint">
-              <span>{p.category}</span><span className="text-sage">{STATUS_LABEL[p.status]}</span>
-              {p.is_featured && <span className="text-accent">&#9733; Featured</span>}
-            </p>
-            <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-6xl">{p.name}</h1>
-            {p.short_description && <p className="max-w-2xl text-lg leading-relaxed text-muted">{p.short_description}</p>}
-            <div className="flex flex-wrap gap-2 pt-1">
-              {demo && <a className="btn btn-primary min-h-12 px-8 text-base" href={`/go/${p.slug}`}>{visitLabel}</a>}
-              {repo && <a className="btn btn-ghost min-h-12" href={repo} target="_blank" rel="noopener noreferrer">Source code &#8599;</a>}
-              {video && <a className="btn btn-ghost min-h-12" href={video} target="_blank" rel="noopener noreferrer">Watch demo &#8599;</a>}
-              {links.map((l) => <a key={l.label + l.url} className="btn btn-ghost min-h-12" href={l.url!} target="_blank" rel="noopener noreferrer">{l.label} &#8599;</a>)}
-            </div>
-          </header>
-        )}
 
-        {apk && p.short_description && <p className="max-w-2xl text-lg leading-relaxed text-muted">{p.short_description}</p>}
+        {p.short_description && <p className="max-w-2xl text-lg leading-relaxed text-muted">{p.short_description}</p>}
 
-        {apk && gallery}
+        {p.videos.filter((v) => v.url).map((v) => (
+          <video key={v.id} src={v.url!} controls preload="metadata" playsInline className="w-full rounded-2xl border border-line bg-black" />
+        ))}
 
-        {!apk && hero && (
-          <div className="card card-major overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={hero} alt={`${p.name} cover`} className="max-h-[70vh] w-full object-cover" fetchPriority="high" />
-          </div>
-        )}
+        {gallery}
 
         {apk && latest && (
           <section className="space-y-3" aria-labelledby="wn">
@@ -208,12 +180,6 @@ export default async function ProjectPage({ params }: Props) {
             <div className="flex flex-wrap gap-2">{p.technologies.map((t) => <span key={t} className="tag text-[13px]">{t}</span>)}</div>
           </section>
         )}
-
-        {!apk && gallery}
-
-        {p.videos.filter((v) => v.url).map((v) => (
-          <video key={v.id} src={v.url!} controls preload="metadata" playsInline className="w-full rounded-xl border border-line bg-black" />
-        ))}
 
         {apk && (
           <section className="space-y-4" aria-labelledby="ins">
